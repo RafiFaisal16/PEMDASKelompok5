@@ -76,6 +76,54 @@ function tanya(pertanyaan: string): Promise<string> {
   });
 }
 
+// Fungsi buat nanya teks yang tidak boleh kosong.
+// Kalau pengguna cuma tekan Enter (kosong), ditanya lagi sampai diisi.
+// namaKolom dipakai buat pesan error, contoh "Nama menu".
+async function bacaTeksWajib(pertanyaan: string, namaKolom: string): promise<string> {
+    // ulangi terus sampai pengguna mengetik sesuatu
+    while (true) {
+        const jawaban: string = await tanya(pertanyaan); // ambil ketikan pengguna
+        // if : untuk mengecek jawabannya kosonga atau tidak
+        if (jawaban === "") {
+            console.log("Pesan eror: " + namaKolom + " tidak boleh kosong.");
+        } else {
+            return jawaban; // sudah terisi, kasih balik jawabnnya
+        }
+    }
+}
+
+// Fungsi buat nanya angka bulat yang valid, minimal sebesar "minimal".
+// Yang dicek: tidak kosong, bukan huruf (NaN), bukan pecahan, tidak negatif, dan tidak di bawah minimal.
+// Kalau salah, muncul pesan error lalu ditanya lagi, programnya tidak berhenti.
+async function bacaAngkaBulat(pertanyaan: string, namaKolom: string, minimal: number): Promise<number> {
+  // Ulangi terus sampai pengguna mengetik angka yang benar
+  while (true) {
+    const jawaban: string = await tanya(pertanyaan); // ambil ketikan pengguna
+    // IF (nested): cek satu per satu, mulai dari yang paling dasar
+    if (jawaban === "") {
+      // Dicek paling awal karena Number("") hasilnya 0 dan bisa lolos tanpa sengaja
+      console.log("Pesan error: " + namaKolom + " tidak boleh kosong.");
+    } else {
+      const angka: number = Number(jawaban); // ubah tulisan jadi angka
+      if (Number.isNaN(angka)) {
+        // Yang diketik bukan angka, contoh "abc"
+        console.log("Pesan error: " + namaKolom + " harus berupa angka.");
+      } else if (angka % 1 !== 0) {
+        // Ada komanya, contoh 2.5
+        console.log("Pesan error: " + namaKolom + " harus bilangan bulat.");
+      } else if (angka < 0) {
+        // Angka negatif, contoh -5000
+        console.log("Pesan error: " + namaKolom + " tidak boleh negatif.");
+      } else if (angka < minimal) {
+        // Angkanya masih di bawah batas minimal
+        console.log("Pesan error: " + namaKolom + " minimal " + minimal + ".");
+      } else {
+        return angka; // semua pengecekan lolos, kasih balik angkanya
+      }
+    }
+  }
+}
+
 // Fungsi buat bikin garis pemisah, misalnya "=====" sepanjang sekian karakter.
 // Dibuat pakai perulangan for.
 function buatGaris(panjang: number, simbol: string): string {
