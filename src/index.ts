@@ -7,9 +7,7 @@ const rl = readline.createInterface({
   output: process.stdout, // output keluar ke layar terminal
 });
 
-// ============================================================================
 // BAGIAN B: STRUKTUR DATA (BENTUK DATA) DAN DATA AWAL
-// ============================================================================
 
 // Menu: bentuk data untuk 1 menu di kantin, bisa makanan atau minuman.
 // Jadi tiap menu pasti punya id, nama, kategori, harga, stok, dan status tersedia.
@@ -65,9 +63,7 @@ let jumlahTransaksi: number = 0; // sudah berapa transaksi yang selesai
 let totalPendapatan: number = 0; // total uang yang masuk dari transaksi yang lunas
 let totalPoin: number = 0; // total poin member yang terkumpul
 
-// ============================================================================
 // BAGIAN C: FUNGSI BANTU (INPUT, TAMPILAN, PENCARIAN)
-// ============================================================================
 
 // Fungsi buat nanya sesuatu ke pengguna lalu mengembalikan jawabannya (berupa string).
 // Spasi di depan dan belakang jawaban dibuang biar rapi.
@@ -157,9 +153,7 @@ function tampilKeranjang(keranjang: ItemKeranjang[]): void {
   console.log("Total sementara: " + formatRupiah(hitungTotalKeranjang(keranjang)));
 }
 
-// ============================================================================
 // BAGIAN E: KERANGKA FITUR CRUD DAN SEARCH (NANTI DIISI DI PROGRESS BERIKUTNYA)
-// ============================================================================
 
 // Fungsi buat pesan sementara untuk fitur yang belum dikerjakan (void)
 function fiturBelumTersedia(namaFitur: string, progress: number): void {
@@ -171,9 +165,7 @@ function fiturBelumTersedia(namaFitur: string, progress: number): void {
 // [PROGRESS 5] fungsi ubahMenu() dan hapusMenu() untuk fitur Update dan Delete ditambahkan di sini
 // [PROGRESS 6] fungsi cariMenu() untuk fitur Search ditambahkan di sini
 
-// ============================================================================
 // BAGIAN D: FUNGSI PERHITUNGAN TRANSAKSI (DARI UTS)
-// ============================================================================
 
 // Fungsi buat nentuin diskon dari status member dan total belanja.
 // Hasilnya angka desimal, contoh 0.15 artinya 15%.
@@ -217,9 +209,7 @@ function tampilRincianKembalian(kembalian: number): void {
   }
 }
 
-// ============================================================================
 // BAGIAN F: PROSES TRANSAKSI (DARI UTS, SEKARANG ADA KERANJANG)
-// ============================================================================
 
 // Fungsi buat nyetak struk dari data transaksi (void)
 function cetakStruk(t: Transaksi): void {
@@ -447,10 +437,7 @@ async function prosesTransaksi(): Promise<void> {
   cetakStruk(transaksi); // cetak struknya
 }
 
-
-// ============================================================================
 // BAGIAN G: MENU UTAMA (MUTER TERUS SAMPAI PENGGUNA PILIH KELUAR)
-// ============================================================================
 
 // Fungsi buat nampilin pilihan menu utama (void)
 function tampilMenuUtama(): void {
