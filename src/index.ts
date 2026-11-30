@@ -79,7 +79,7 @@ function tanya(pertanyaan: string): Promise<string> {
 // Fungsi buat nanya teks yang tidak boleh kosong.
 // Kalau pengguna cuma tekan Enter (kosong), ditanya lagi sampai diisi.
 // namaKolom dipakai buat pesan error, contoh "Nama menu".
-async function bacaTeksWajib(pertanyaan: string, namaKolom: string): promise<string> {
+async function bacaTeksWajib(pertanyaan: string, namaKolom: string): Promise<string> {
     // ulangi terus sampai pengguna mengetik sesuatu
     while (true) {
         const jawaban: string = await tanya(pertanyaan); // ambil ketikan pengguna
