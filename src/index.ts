@@ -79,7 +79,7 @@ function tanya(pertanyaan: string): Promise<string> {
 // Fungsi buat nanya teks yang tidak boleh kosong.
 // Kalau pengguna cuma tekan Enter (kosong), ditanya lagi sampai diisi.
 // namaKolom dipakai buat pesan error, contoh "Nama menu".
-async function bacaTeksWajib(pertanyaan: string, namaKolom: string): promise<string> {
+async function bacaTeksWajib(pertanyaan: string, namaKolom: string): Promise<string> {
     // ulangi terus sampai pengguna mengetik sesuatu
     while (true) {
         const jawaban: string = await tanya(pertanyaan); // ambil ketikan pengguna
@@ -208,7 +208,71 @@ function fiturBelumTersedia(namaFitur: string, progress: number): void {
   console.log("Fitur " + namaFitur + " belum tersedia, akan dikerjakan pada Progress " + progress + ".");
 }
 
-// [PROGRESS 3] fungsi tambahMenu() untuk fitur Create ditambahkan di sini
+// CREATE (PROGRESS 3): TAMBAH MENU BARU
+// Bagian ini isinya fungsi buat ngecek data menu baru sebelum disimpan
+// Fungsi buat ngecek ID sudah dipakai menu lain atau belum.
+// true = sudah dipakai, false = masih bebas. Huruf besar atau kecil dianggap sama.
+function idSudahDipakai(id: string): boolean {
+  return cariMenuById(id) !== undefined; // kalau ketemu berarti ID sudah dipakai
+}
+
+// Fungsi buat nanya ID menu baru sampai ID-nya valid.
+// Hasilnya ID (huruf besar), atau undefined kalau pengguna ketik 0 buat batal.
+async function bacaIdBaru(): Promise<string | undefined> {
+  // Ulangi terus sampai ID-nya valid atau pengguna membatalkan
+  while (true) {
+    const jawaban: string = await tanya("ID menu (0 = batal)      : "); // ambil ketikan pengguna
+    // IF (rantai if / else if): cek ID dari yang paling dasar
+    if (jawaban === "0") {
+      return undefined; // pengguna batal, tidak jadi tambah menu
+    } else if (jawaban === "") {
+      console.log("Pesan error: ID tidak boleh kosong.");
+    } else if (jawaban.includes(" ")) {
+      console.log("Pesan error: ID tidak boleh mengandung spasi.");
+    } else if (idSudahDipakai(jawaban)) {
+      console.log("Pesan error: ID " + jawaban.toUpperCase() + " sudah dipakai, coba ID lain.");
+    } else {
+      return jawaban.toUpperCase(); // ID valid, disimpan dengan huruf besar biar seragam
+    }
+  }
+}
+
+// Fungsi buat milih kategori menu (Makanan atau Minuman).
+// Dipilih pakai angka supaya tidak ada salah ketik seperti "Makananan".
+async function bacaKategori(): Promise<string> {
+  // Ulangi terus sampai pilihannya 1 atau 2
+  while (true) {
+    console.log("Kategori: 1. Makanan  2. Minuman");
+    const jawaban: string = await tanya("Pilih kategori (1/2)    : ");
+    // IF (rantai if / else if): cocokkan jawaban dengan pilihan yang ada
+    if (jawaban === "1") {
+      return "Makanan";
+    } else if (jawaban === "2") {
+      return "Minuman";
+    } else {
+      console.log("Pesan error: pilihan kategori hanya 1 atau 2.");
+    }
+  }
+}
+
+// Fungsi buat nanya pertanyaan y/n. Hasilnya true kalau y, false kalau n.
+// Jawaban selain y atau n ditolak, lalu ditanya lagi.
+async function bacaYaTidak(pertanyaan: string): Promise<boolean> {
+  // Ulangi terus sampai jawabannya y atau n
+  while (true) {
+    const jawaban: string = (await tanya(pertanyaan)).toLowerCase(); // huruf besar atau kecil sama saja
+    // IF (rantai if / else if): y berarti ya, n berarti tidak
+    if (jawaban === "y") {
+      return true;
+    } else if (jawaban === "n") {
+      return false;
+    } else {
+      console.log("Pesan error: jawab dengan y atau n.");
+    }
+  }
+}
+
+// [BRANCH 3] fungsi tambahMenu() ditambahkan di bawah ini
 // [PROGRESS 4] fungsi tampilSemuaMenu() dan tampilDetailMenu() untuk fitur Read ditambahkan di sini
 // [PROGRESS 5] fungsi ubahMenu() dan hapusMenu() untuk fitur Update dan Delete ditambahkan di sini
 // [PROGRESS 6] fungsi cariMenu() untuk fitur Search ditambahkan di sini
@@ -573,4 +637,5 @@ async function jalankanAplikasi(): Promise<void> {
 jalankanAplikasi().catch((kesalahan: unknown) => {
   console.log("Terjadi kesalahan: " + String(kesalahan));
   rl.close();
+
 });
