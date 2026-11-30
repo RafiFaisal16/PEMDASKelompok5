@@ -272,7 +272,54 @@ async function bacaYaTidak(pertanyaan: string): Promise<boolean> {
   }
 }
 
-// [BRANCH 3] fungsi tambahMenu() ditambahkan di bawah ini
+// Fungsi utama fitur Create: nanya semua data menu baru, lalu menyimpannya ke daftarMenu.
+// Dipanggil dari menu utama pilihan 1.
+async function tambahMenu(): Promise<void> {
+  console.log("");
+  console.log(buatGaris(40, "="));
+  console.log("TAMBAH MENU BARU");
+  console.log(buatGaris(40, "="));
+
+  // Tanya ID dulu. Kalau pengguna ketik 0, fitur ini dibatalkan
+  const id: string | undefined = await bacaIdBaru();
+  // IF: cek apakah pengguna membatalkan
+  if (id === undefined) {
+    console.log("Tambah menu dibatalkan.");
+    return; // balik ke menu utama
+  }
+
+  // Tanya data lainnya, tiap kolom dicek dulu sebelum diterima
+  const nama: string = await bacaTeksWajib("Nama menu                : ", "Nama menu");
+  const kategori: string = await bacaKategori();
+  const harga: number = await bacaAngkaBulat("Harga (rupiah)           : ", "Harga", 1); // harga minimal 1
+  const stok: number = await bacaAngkaBulat("Stok                      : ", "Stok", 0); // stok boleh 0
+  const tersedia: boolean = await bacaYaTidak("Tersedia dijual (y/n)    : ");
+
+  // Susun data jadi 1 objek menu baru
+  const menuBaru: Menu = {
+    id: id, // kode menu
+    nama: nama, // nama menu
+    kategori: kategori, // Makanan atau Minuman
+    harga: harga, // harga per porsi
+    stok: stok, // jumlah stok awal
+    tersedia: tersedia, // true kalau dijual
+  };
+
+  // Masukkan menu baru ke bagian paling belakang array daftarMenu
+  daftarMenu.push(menuBaru);
+
+  // Kabari pengguna kalau menunya sudah masuk
+  console.log("");
+  console.log("Menu berhasil ditambahkan:");
+  console.log("  ID        : " + menuBaru.id);
+  console.log("  Nama      : " + menuBaru.nama);
+  console.log("  Kategori  : " + menuBaru.kategori);
+  console.log("  Harga     : " + formatRupiah(menuBaru.harga));
+  console.log("  Stok      : " + menuBaru.stok);
+  console.log("  Status    : " + (menuBaru.tersedia ? "Tersedia" : "Tidak dijual"));
+  console.log("Jumlah menu sekarang: " + daftarMenu.length);
+}
+
 // [PROGRESS 4] fungsi tampilSemuaMenu() dan tampilDetailMenu() untuk fitur Read ditambahkan di sini
 // [PROGRESS 5] fungsi ubahMenu() dan hapusMenu() untuk fitur Update dan Delete ditambahkan di sini
 // [PROGRESS 6] fungsi cariMenu() untuk fitur Search ditambahkan di sini
@@ -602,7 +649,7 @@ async function jalankanAplikasi(): Promise<void> {
     // SWITCH 2: pilih menu utama (6 case + 1 keluar + default)
     switch (pilihan) {
       case 1: // Create (tambah menu)
-        fiturBelumTersedia("Tambah Menu (Create)", 3);
+        await tambahMenu();
         break;
       case 2: // Read (lihat menu)
         fiturBelumTersedia("Lihat Menu (Read)", 4);
