@@ -391,7 +391,49 @@ async function tampilDetailMenu(): Promise<void> {
   console.log("  Status    : " + (menu.tersedia ? "Tersedia" : "Tidak dijual"));
 }
 
-// [BRANCH 3] fungsi lihatMenu() ditambahkan di bawah ini
+// Fungsi submenu fitur Read: pengguna pilih lihat semua menu atau detail 1 menu.
+// Muter terus sampai pengguna pilih 0 (kembali ke menu utama).
+// Dipanggil dari menu utama pilihan 2.
+async function lihatMenu(): Promise<void> {
+  let lanjut: boolean = true; // true = submenu masih jalan, false = mau kembali
+
+  // Ulangi submenu selama lanjut masih true
+  while (lanjut) {
+    console.log("");
+    console.log(buatGaris(32, "="));
+    console.log("        LIHAT MENU");
+    console.log(buatGaris(32, "="));
+    console.log("1. Tampilkan semua menu");
+    console.log("2. Lihat detail menu (by ID)");
+    console.log("0. Kembali ke menu utama");
+    console.log(buatGaris(32, "-"));
+    const jawab: string = await tanya("Pilih (0-2) : "); // pengguna ngetik pilihan
+
+    // IF: pilihan kosong ditolak, soalnya Number("") hasilnya 0 dan bisa dikira pilih kembali
+    if (jawab === "") {
+      console.log("Pesan error: pilihan tidak boleh kosong.");
+      continue; // ulang dari awal, tampilkan submenu lagi
+    }
+
+    const pilihan: number = Number(jawab); // ubah tulisan jadi angka
+
+    // SWITCH 3: pilih aksi submenu (3 case + default, tiap case diakhiri break)
+    switch (pilihan) {
+      case 1: // tampilkan semua menu
+        tampilSemuaMenu();
+        break;
+      case 2: // detail 1 menu berdasarkan ID
+        await tampilDetailMenu();
+        break;
+      case 0: // kembali ke menu utama
+        lanjut = false; // bikin perulangan submenu berhenti
+        break;
+      default: // angka di luar 0 sampai 2, atau bukan angka
+        console.log("Pesan error: pilihan tidak valid, masukkan angka 0 sampai 2.");
+        break;
+    }
+  }
+}
 
 // [PROGRESS 5] fungsi ubahMenu() dan hapusMenu() untuk fitur Update dan Delete ditambahkan di sini
 // [PROGRESS 6] fungsi cariMenu() untuk fitur Search ditambahkan di sini
@@ -724,7 +766,7 @@ async function jalankanAplikasi(): Promise<void> {
         await tambahMenu();
         break;
       case 2: // Read (lihat menu)
-        fiturBelumTersedia("Lihat Menu (Read)", 4);
+        await lihatMenu();
         break;
       case 3: // Update (ubah menu)
         fiturBelumTersedia("Ubah Menu (Update)", 5);
