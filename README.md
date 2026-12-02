@@ -25,11 +25,13 @@ Progress 2 — Jumat, 27 November 2026
 | Hafidz Muhammad Ilham | 263140700111006 | @MORTEKS | Laporan Bagian A (proposal dan analisis awal): 1.1 Deskripsi Masalah, serta 1.2 Decomposition, membuat feature proses transaksi |
 | Naila Putri Sahiro | 263140700111049 | @Nxthy707 | Penyusunan dan pemeriksaan format laporan: Halaman Sampul, 1.1 Entitas Data dan Properti, 1.2 Decomposition upddate, serta 3.2 rencana pembagian tugas, membuat feature menu utama, 1.3 pattern recognitiion, 1.4 abstraction, 1.5 algoritma thinking. |
 
+Progress 3 — Senin, 30 November 2026v
+
 | Nama | NIM | GitHub | Bagian yang dikerjakan (Progress 3) |
 | ---- | --- | ------ | ----------------------------------- |
 | Muhammad Rafi Faisal | 263140700111029 | @RafiFaisal16 | Membuat feature baca-input, https://github.com/RafiFaisal16/PEMDASKelompok5/pull/45 (reviewer : @Nxthy707 ) |
-| Hafidz Muhammad Ilham | 263140700111006 | @MORTEKS | Membuat feature validasi-id, https://github.com/RafiFaisal16/PEMDASKelompok5/pull/48 (reviewer : @RafiFaisal16 ) |
-| Naila Putri Sahiro | 263140700111049 | @Nxthy707 | Membuat feature create-menu, https://github.com/RafiFaisal16/PEMDASKelompok5/pull/48 (reviewer : @RafiFaisal16 )  |
+| Hafidz Muhammad Ilham | 263140700111006 | @MORTEKS | Membuat feature create-menu, https://github.com/RafiFaisal16/PEMDASKelompok5/pull/48 (reviewer : @RafiFaisal16 ) |
+| Naila Putri Sahiro | 263140700111049 | @Nxthy707 | Membuat feature validasi-id, https://github.com/RafiFaisal16/PEMDASKelompok5/pull/48 (reviewer : @RafiFaisal16 )  |
 
 ## Tentang Aplikasi
 
@@ -63,8 +65,8 @@ Aplikasi ini adalah program kasir kantin berbasis terminal. Di UTS, program hany
 ## Progres
 
 - Progress 1 (23 Nov): repository, pembagian tugas, proposal awal. Selesai
-- Progress 2 (27 Nov): flowchart, struktur data dan fungsi, kerangka menu. 
-- Progress 3 (30 Nov): fitur Create. Belum
+- Progress 2 (27 Nov): flowchart, struktur data dan fungsi, kerangka menu. Selesai
+- Progress 3 (30 Nov): fitur Create. Selesai
 - Progress 4 (2 Des): fitur Read. Belum
 - Progress 5 (4 Des): fitur Update dan Delete. Belum
 - Progress 6 (7 Des): fitur Search. Belum
