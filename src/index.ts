@@ -320,7 +320,121 @@ async function tambahMenu(): Promise<void> {
   console.log("Jumlah menu sekarang: " + daftarMenu.length);
 }
 
-// [PROGRESS 4] fungsi tampilSemuaMenu() dan tampilDetailMenu() untuk fitur Read ditambahkan di sini
+// READ (PROGRESS 4): LIHAT MENU
+// Bagian ini isinya fungsi buat nampilin semua menu dan detail 1 menu
+
+// Fungsi buat nampilin SEMUA menu dalam bentuk tabel yang rapi (void).
+// Kalau datanya masih kosong, tampilkan pesan khusus lalu berhenti.
+function tampilSemuaMenu(): void {
+  // IF: cek dulu datanya kosong atau tidak
+  if (daftarMenu.length === 0) {
+    console.log("Data menu masih kosong, tambah menu dulu lewat menu 1.");
+    return; // tidak ada yang ditampilkan, balik ke menu lihat
+  }
+  console.log(""); // baris kosong biar tampilannya tidak dempet
+  console.log(buatGaris(75, "=")); // garis atas
+  console.log("DAFTAR SEMUA MENU"); // judul
+  console.log(buatGaris(75, "=")); // garis bawah judul
+  // Judul kolom, lebarnya sama dengan baris data di bawahnya
+  console.log(
+    "No".padEnd(3) + " | " + "ID".padEnd(6) + " | " + "Nama".padEnd(14) + " | " + "Kategori".padEnd(8) +
+    " | " + "Harga".padEnd(10) + " | " + "Stok".padEnd(4) + " | Status"
+  );
+  console.log(buatGaris(75, "-")); // garis pemisah judul kolom dan data
+  let nomor: number = 1; // nomor urut baris, mulai dari 1
+  // Ambil menu satu per satu dari daftarMenu pakai for...of
+  for (const menu of daftarMenu) {
+    // Kalau tersedia tulis "Tersedia", kalau tidak tulis "Tidak dijual"
+    const keterangan: string = menu.tersedia ? "Tersedia" : "Tidak dijual";
+    // Tampilkan 1 baris data menu: nomor, id, nama, kategori, harga, stok, dan keterangan
+    console.log(
+      String(nomor).padEnd(3) + " | " + menu.id.padEnd(6) + " | " + menu.nama.padEnd(14) + " | " +
+      menu.kategori.padEnd(8) + " | " + formatRupiah(menu.harga).padEnd(10) + " | " +
+      String(menu.stok).padEnd(4) + " | " + keterangan
+    );
+    nomor += 1; // naik 1 buat baris berikutnya (operator +=)
+  }
+  console.log(buatGaris(75, "-")); // garis penutup tabel
+  console.log("Jumlah menu: " + daftarMenu.length); // berapa menu yang ada sekarang
+}
+
+// Fungsi buat nampilin DETAIL 1 menu berdasarkan ID yang diketik pengguna (void).
+// Pencarian memakai cariMenuById() yang di dalamnya pakai find.
+async function tampilDetailMenu(): Promise<void> {
+  // IF: kalau datanya kosong, tidak ada yang bisa dicari
+  if (daftarMenu.length === 0) {
+    console.log("Data menu masih kosong, tambah menu dulu lewat menu 1.");
+    return; // balik ke menu lihat
+  }
+  // Tanya ID sampai tidak kosong (ketik 0 kalau batal)
+  const idCari: string = await bacaTeksWajib("ID menu (0 = batal)      : ", "ID menu");
+  // IF: pengguna membatalkan
+  if (idCari === "0") {
+    console.log("Lihat detail dibatalkan.");
+    return; // balik ke menu lihat
+  }
+  // Cari menu yang ID-nya sama, hasilnya Menu (ketemu) atau undefined (tidak ketemu)
+  const menu: Menu | undefined = cariMenuById(idCari);
+  // IF: ID tidak ada di daftarMenu
+  if (menu === undefined) {
+    console.log("Pesan error: menu dengan ID \"" + idCari.toUpperCase() + "\" tidak ditemukan.");
+    return; // balik ke menu lihat
+  }
+  // ID ketemu: tampilkan semua data menunya
+  console.log("");
+  console.log("Detail menu:");
+  console.log("  ID        : " + menu.id);
+  console.log("  Nama      : " + menu.nama);
+  console.log("  Kategori  : " + menu.kategori);
+  console.log("  Harga     : " + formatRupiah(menu.harga));
+  console.log("  Stok      : " + menu.stok);
+  console.log("  Status    : " + (menu.tersedia ? "Tersedia" : "Tidak dijual"));
+}
+
+// Fungsi submenu fitur Read: pengguna pilih lihat semua menu atau detail 1 menu.
+// Muter terus sampai pengguna pilih 0 (kembali ke menu utama).
+// Dipanggil dari menu utama pilihan 2.
+async function lihatMenu(): Promise<void> {
+  let lanjut: boolean = true; // true = submenu masih jalan, false = mau kembali
+
+  // Ulangi submenu selama lanjut masih true
+  while (lanjut) {
+    console.log("");
+    console.log(buatGaris(32, "="));
+    console.log("        LIHAT MENU");
+    console.log(buatGaris(32, "="));
+    console.log("1. Tampilkan semua menu");
+    console.log("2. Lihat detail menu (by ID)");
+    console.log("0. Kembali ke menu utama");
+    console.log(buatGaris(32, "-"));
+    const jawab: string = await tanya("Pilih (0-2) : "); // pengguna ngetik pilihan
+
+    // IF: pilihan kosong ditolak, soalnya Number("") hasilnya 0 dan bisa dikira pilih kembali
+    if (jawab === "") {
+      console.log("Pesan error: pilihan tidak boleh kosong.");
+      continue; // ulang dari awal, tampilkan submenu lagi
+    }
+
+    const pilihan: number = Number(jawab); // ubah tulisan jadi angka
+
+    // SWITCH 3: pilih aksi submenu (3 case + default, tiap case diakhiri break)
+    switch (pilihan) {
+      case 1: // tampilkan semua menu
+        tampilSemuaMenu();
+        break;
+      case 2: // detail 1 menu berdasarkan ID
+        await tampilDetailMenu();
+        break;
+      case 0: // kembali ke menu utama
+        lanjut = false; // bikin perulangan submenu berhenti
+        break;
+      default: // angka di luar 0 sampai 2, atau bukan angka
+        console.log("Pesan error: pilihan tidak valid, masukkan angka 0 sampai 2.");
+        break;
+    }
+  }
+}
+
 // [PROGRESS 5] fungsi ubahMenu() dan hapusMenu() untuk fitur Update dan Delete ditambahkan di sini
 // [PROGRESS 6] fungsi cariMenu() untuk fitur Search ditambahkan di sini
 
@@ -652,7 +766,7 @@ async function jalankanAplikasi(): Promise<void> {
         await tambahMenu();
         break;
       case 2: // Read (lihat menu)
-        fiturBelumTersedia("Lihat Menu (Read)", 4);
+        await lihatMenu();
         break;
       case 3: // Update (ubah menu)
         fiturBelumTersedia("Ubah Menu (Update)", 5);
