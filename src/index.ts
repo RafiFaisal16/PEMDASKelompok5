@@ -358,7 +358,40 @@ function tampilSemuaMenu(): void {
   console.log("Jumlah menu: " + daftarMenu.length); // berapa menu yang ada sekarang
 }
 
-// [BRANCH 2] fungsi tampilDetailMenu() ditambahkan di bawah ini
+// Fungsi buat nampilin DETAIL 1 menu berdasarkan ID yang diketik pengguna (void).
+// Pencarian memakai cariMenuById() yang di dalamnya pakai find.
+async function tampilDetailMenu(): Promise<void> {
+  // IF: kalau datanya kosong, tidak ada yang bisa dicari
+  if (daftarMenu.length === 0) {
+    console.log("Data menu masih kosong, tambah menu dulu lewat menu 1.");
+    return; // balik ke menu lihat
+  }
+  // Tanya ID sampai tidak kosong (ketik 0 kalau batal)
+  const idCari: string = await bacaTeksWajib("ID menu (0 = batal)      : ", "ID menu");
+  // IF: pengguna membatalkan
+  if (idCari === "0") {
+    console.log("Lihat detail dibatalkan.");
+    return; // balik ke menu lihat
+  }
+  // Cari menu yang ID-nya sama, hasilnya Menu (ketemu) atau undefined (tidak ketemu)
+  const menu: Menu | undefined = cariMenuById(idCari);
+  // IF: ID tidak ada di daftarMenu
+  if (menu === undefined) {
+    console.log("Pesan error: menu dengan ID \"" + idCari.toUpperCase() + "\" tidak ditemukan.");
+    return; // balik ke menu lihat
+  }
+  // ID ketemu: tampilkan semua data menunya
+  console.log("");
+  console.log("Detail menu:");
+  console.log("  ID        : " + menu.id);
+  console.log("  Nama      : " + menu.nama);
+  console.log("  Kategori  : " + menu.kategori);
+  console.log("  Harga     : " + formatRupiah(menu.harga));
+  console.log("  Stok      : " + menu.stok);
+  console.log("  Status    : " + (menu.tersedia ? "Tersedia" : "Tidak dijual"));
+}
+
+// [BRANCH 3] fungsi lihatMenu() ditambahkan di bawah ini
 
 // [PROGRESS 5] fungsi ubahMenu() dan hapusMenu() untuk fitur Update dan Delete ditambahkan di sini
 // [PROGRESS 6] fungsi cariMenu() untuk fitur Search ditambahkan di sini
