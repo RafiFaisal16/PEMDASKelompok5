@@ -41,6 +41,14 @@ Progress 4 — Rabu, 2 Desember 2026
 | Hafidz Muhammad Ilham | 263140700111006 | @MORTEKS | Membuat feature read-detail, https://github.com/RafiFaisal16/PEMDASKelompok5/pull/51 (reviewer : @RafiFaisal16 ) |
 | Naila Putri Sahiro | 263140700111049 | @Nxthy707 | Membuat feature read-submenu, https://github.com/RafiFaisal16/PEMDASKelompok5/pull/52 (reviewer : @RafiFaisal16 ) |
 
+### Progress 5 — Jumat, 4 Desember 2026
+
+| Nama | NIM | GitHub | Bagian yang dikerjakan (Progress 5) |
+| ---- | --- | ------ | ----------------------------------- |
+| Muhammad Rafi Faisal | 263140700111029 | @RafiFaisal16 | Membuat feature baca-input-ubah, https://github.com/RafiFaisal16/PEMDASKelompok5/pull/54 (reviewer : @Nxthy707 ) |
+| Hafidz Muhammad Ilham | 263140700111006 | @MORTEKS | Membuat feature delete-menu, https://github.com/RafiFaisal16/PEMDASKelompok5/pull/55 (reviewer : @RafiFaisal16 ) |
+| Naila Putri Sahiro | 263140700111049 | @Nxthy707 | Membuat feature update-menu, https://github.com/RafiFaisal16/PEMDASKelompok5/pull/56 (reviewer : @RafiFaisal16 ) |
+
 ## Tentang Aplikasi
 
 Aplikasi ini adalah program kasir kantin berbasis terminal. Di UTS, program hanya memproses satu transaksi. Di UAS, program dikembangkan supaya kasir bisa mengelola data menu: menambah, melihat, mengubah, menghapus, dan mencari menggunakan array.
@@ -75,8 +83,8 @@ Aplikasi ini adalah program kasir kantin berbasis terminal. Di UTS, program hany
 - Progress 1 (23 Nov): repository, pembagian tugas, proposal awal. Selesai
 - Progress 2 (27 Nov): flowchart, struktur data dan fungsi, kerangka menu. Selesai
 - Progress 3 (30 Nov): fitur Create. Selesai
-- Progress 4 (2 Des): fitur Read. Belum
-- Progress 5 (4 Des): fitur Update dan Delete. Belum
+- Progress 4 (2 Des): fitur Read. Selesai
+- Progress 5 (4 Des): fitur Update dan Delete. Selesai
 - Progress 6 (7 Des): fitur Search. Belum
 - Progress 7 (11 Des): finalisasi program, laporan, dan README. Belum
 
