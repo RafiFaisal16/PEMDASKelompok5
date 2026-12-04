@@ -527,7 +527,66 @@ async function bacaYaTidakUbah(label: string, nilaiLama: boolean): Promise<boole
   }
 }
 
-// [BRANCH UPDATE] fungsi ubahMenu() ditambahkan di bawah ini
+// Fungsi utama fitur Update: cari menu berdasarkan ID, tampilkan data lama, lalu minta data baru.
+// Kolom yang dikosongkan (Enter) tidak diubah. ID tidak bisa diubah karena dipakai buat nyari menu.
+// Dipanggil dari menu utama pilihan 3.
+async function ubahMenu(): Promise<void> {
+  console.log("");
+  console.log(buatGaris(40, "="));
+  console.log("UBAH MENU");
+  console.log(buatGaris(40, "="));
+
+  // IF: kalau datanya kosong, tidak ada yang bisa diubah
+  if (daftarMenu.length === 0) {
+    console.log("Data menu masih kosong, tambah menu dulu lewat menu 1.");
+    return; // balik ke menu utama
+  }
+
+  // Tanya ID sampai tidak kosong (ketik 0 kalau batal)
+  const idCari: string = await bacaTeksWajib("ID menu (0 = batal)      : ", "ID menu");
+  // IF: pengguna membatalkan
+  if (idCari === "0") {
+    console.log("Ubah menu dibatalkan.");
+    return; // balik ke menu utama
+  }
+
+  // Cari menu yang ID-nya sama, hasilnya Menu (ketemu) atau undefined (tidak ketemu)
+  const menu: Menu | undefined = cariMenuById(idCari);
+  // IF: ID tidak ada di daftarMenu
+  if (menu === undefined) {
+    console.log("Pesan error: menu dengan ID \"" + idCari.toUpperCase() + "\" tidak ditemukan.");
+    return; // balik ke menu utama
+  }
+
+  // Tampilkan data lama dulu supaya pengguna tahu apa yang mau diubah
+  console.log("");
+  console.log("Data menu sekarang:");
+  console.log("  ID        : " + menu.id);
+  console.log("  Nama      : " + menu.nama);
+  console.log("  Kategori  : " + menu.kategori);
+  console.log("  Harga     : " + formatRupiah(menu.harga));
+  console.log("  Stok      : " + menu.stok);
+  console.log("  Status    : " + (menu.tersedia ? "Tersedia" : "Tidak dijual"));
+  console.log("");
+  console.log("Tekan Enter kalau kolom tidak mau diubah. ID tidak bisa diubah.");
+
+  // Tanya data baru kolom demi kolom. Kolom yang dikosongkan tetap memakai nilai lama
+  menu.nama = await bacaTeksUbah("Nama menu", menu.nama);
+  menu.kategori = await bacaKategoriUbah(menu.kategori);
+  menu.harga = await bacaAngkaUbah("Harga (rupiah)", menu.harga, formatRupiah(menu.harga), "Harga", 1); // harga minimal 1
+  menu.stok = await bacaAngkaUbah("Stok", menu.stok, String(menu.stok), "Stok", 0); // stok boleh 0
+  menu.tersedia = await bacaYaTidakUbah("Tersedia dijual", menu.tersedia);
+
+  // Kabari pengguna kalau menunya sudah diubah, tampilkan data terbarunya
+  console.log("");
+  console.log("Menu berhasil diubah:");
+  console.log("  ID        : " + menu.id);
+  console.log("  Nama      : " + menu.nama);
+  console.log("  Kategori  : " + menu.kategori);
+  console.log("  Harga     : " + formatRupiah(menu.harga));
+  console.log("  Stok      : " + menu.stok);
+  console.log("  Status    : " + (menu.tersedia ? "Tersedia" : "Tidak dijual"));
+}
 
 // DELETE (PROGRESS 5): HAPUS MENU
 // Bagian ini isinya fungsi buat ngehapus menu setelah pengguna konfirmasi
@@ -866,7 +925,7 @@ async function jalankanAplikasi(): Promise<void> {
         await lihatMenu();
         break;
       case 3: // Update (ubah menu)
-        fiturBelumTersedia("Ubah Menu (Update)", 5);
+        await ubahMenu();
         break;
       case 4: // Delete (hapus menu)
         fiturBelumTersedia("Hapus Menu (Delete)", 5);
