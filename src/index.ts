@@ -435,7 +435,214 @@ async function lihatMenu(): Promise<void> {
   }
 }
 
-// [PROGRESS 5] fungsi ubahMenu() dan hapusMenu() untuk fitur Update dan Delete ditambahkan di sini
+// UPDATE (PROGRESS 5): UBAH MENU
+// Bagian ini isinya fungsi buat nanya data baru. Kalau pengguna tekan Enter (kosong),
+// nilai lama tetap dipakai, jadi kolom yang tidak mau diubah bisa dilewati.
+
+// Fungsi buat ngecek angka bulat yang diketik pengguna.
+// Hasilnya pesan error (string) kalau angkanya salah, atau "" (kosong) kalau angkanya sudah benar.
+// Yang dicek: bukan huruf (NaN), bukan pecahan, tidak negatif, dan tidak di bawah minimal.
+function pesanErrorAngka(jawaban: string, namaKolom: string, minimal: number): string {
+  const angka: number = Number(jawaban); // ubah tulisan jadi angka
+  // IF (rantai if / else if): cek satu per satu
+  if (Number.isNaN(angka)) {
+    return namaKolom + " harus berupa angka."; // yang diketik bukan angka, contoh "abc"
+  } else if (angka % 1 !== 0) {
+    return namaKolom + " harus bilangan bulat."; // ada komanya, contoh 2.5
+  } else if (angka < 0) {
+    return namaKolom + " tidak boleh negatif."; // angka negatif, contoh -5000
+  } else if (angka < minimal) {
+    return namaKolom + " minimal " + minimal + "."; // angkanya masih di bawah batas minimal
+  }
+  return ""; // semua pengecekan lolos, berarti tidak ada error
+}
+
+// Fungsi buat nanya teks baru (contoh nama menu). Nilai lama ikut ditampilkan.
+// Kalau pengguna cuma tekan Enter, nilai lama yang dipakai.
+async function bacaTeksUbah(label: string, nilaiLama: string): Promise<string> {
+  const jawaban: string = await tanya(label + " [" + nilaiLama + "] (Enter = tetap) : "); // ambil ketikan pengguna
+  // IF: kosong berarti pengguna tidak mau mengubah kolom ini
+  if (jawaban === "") {
+    return nilaiLama; // pakai nilai lama
+  }
+  return jawaban; // diisi, pakai yang baru
+}
+
+// Fungsi buat nanya angka bulat baru (harga atau stok). Nilai lama ikut ditampilkan.
+// Enter = nilai lama tetap. Kalau diisi, angkanya dicek dulu pakai pesanErrorAngka().
+// tampilLama adalah tulisan nilai lama yang ditampilkan, contoh "Rp12.000".
+async function bacaAngkaUbah(label: string, nilaiLama: number, tampilLama: string, namaKolom: string, minimal: number): Promise<number> {
+  // Ulangi terus sampai pengguna mengosongkan atau mengetik angka yang benar
+  while (true) {
+    const jawaban: string = await tanya(label + " [" + tampilLama + "] (Enter = tetap) : "); // ambil ketikan pengguna
+    // IF: kosong berarti pengguna tidak mau mengubah kolom ini
+    if (jawaban === "") {
+      return nilaiLama; // pakai nilai lama
+    }
+    const pesan: string = pesanErrorAngka(jawaban, namaKolom, minimal); // cek angkanya
+    // IF: pesan kosong berarti angkanya sudah benar
+    if (pesan === "") {
+      return Number(jawaban); // pakai angka yang baru
+    }
+    console.log("Pesan error: " + pesan); // angkanya salah, kasih tahu lalu ditanya lagi
+  }
+}
+
+// Fungsi buat milih kategori baru (Makanan atau Minuman). Kategori lama ikut ditampilkan.
+// Enter = kategori lama tetap. Dipilih pakai angka 1 atau 2.
+async function bacaKategoriUbah(kategoriLama: string): Promise<string> {
+  // Ulangi terus sampai pilihannya Enter, 1, atau 2
+  while (true) {
+    const jawaban: string = await tanya("Kategori [" + kategoriLama + "] (1 Makanan, 2 Minuman, Enter = tetap) : ");
+    // IF (rantai if / else if): cocokkan jawaban dengan pilihan yang ada
+    if (jawaban === "") {
+      return kategoriLama; // tidak diubah
+    } else if (jawaban === "1") {
+      return "Makanan";
+    } else if (jawaban === "2") {
+      return "Minuman";
+    } else {
+      console.log("Pesan error: pilihan kategori hanya 1, 2, atau Enter."); // salah, ditanya lagi
+    }
+  }
+}
+
+// Fungsi buat nanya status tersedia baru (y/n). Nilai lama ikut ditampilkan.
+// Enter = nilai lama tetap. Hasilnya true kalau y, false kalau n.
+async function bacaYaTidakUbah(label: string, nilaiLama: boolean): Promise<boolean> {
+  const tampilLama: string = nilaiLama ? "y" : "n"; // nilai lama ditulis y atau n
+  // Ulangi terus sampai jawabannya Enter, y, atau n
+  while (true) {
+    const jawaban: string = (await tanya(label + " [" + tampilLama + "] (y/n, Enter = tetap) : ")).toLowerCase();
+    // IF (rantai if / else if): cocokkan jawaban dengan pilihan yang ada
+    if (jawaban === "") {
+      return nilaiLama; // tidak diubah
+    } else if (jawaban === "y") {
+      return true;
+    } else if (jawaban === "n") {
+      return false;
+    } else {
+      console.log("Pesan error: jawab dengan y atau n, atau tekan Enter untuk tetap."); // salah, ditanya lagi
+    }
+  }
+}
+
+// Fungsi utama fitur Update: cari menu berdasarkan ID, tampilkan data lama, lalu minta data baru.
+// Kolom yang dikosongkan (Enter) tidak diubah. ID tidak bisa diubah karena dipakai buat nyari menu.
+// Dipanggil dari menu utama pilihan 3.
+async function ubahMenu(): Promise<void> {
+  console.log("");
+  console.log(buatGaris(40, "="));
+  console.log("UBAH MENU");
+  console.log(buatGaris(40, "="));
+
+  // IF: kalau datanya kosong, tidak ada yang bisa diubah
+  if (daftarMenu.length === 0) {
+    console.log("Data menu masih kosong, tambah menu dulu lewat menu 1.");
+    return; // balik ke menu utama
+  }
+
+  // Tanya ID sampai tidak kosong (ketik 0 kalau batal)
+  const idCari: string = await bacaTeksWajib("ID menu (0 = batal)      : ", "ID menu");
+  // IF: pengguna membatalkan
+  if (idCari === "0") {
+    console.log("Ubah menu dibatalkan.");
+    return; // balik ke menu utama
+  }
+
+  // Cari menu yang ID-nya sama, hasilnya Menu (ketemu) atau undefined (tidak ketemu)
+  const menu: Menu | undefined = cariMenuById(idCari);
+  // IF: ID tidak ada di daftarMenu
+  if (menu === undefined) {
+    console.log("Pesan error: menu dengan ID \"" + idCari.toUpperCase() + "\" tidak ditemukan.");
+    return; // balik ke menu utama
+  }
+
+  // Tampilkan data lama dulu supaya pengguna tahu apa yang mau diubah
+  console.log("");
+  console.log("Data menu sekarang:");
+  console.log("  ID        : " + menu.id);
+  console.log("  Nama      : " + menu.nama);
+  console.log("  Kategori  : " + menu.kategori);
+  console.log("  Harga     : " + formatRupiah(menu.harga));
+  console.log("  Stok      : " + menu.stok);
+  console.log("  Status    : " + (menu.tersedia ? "Tersedia" : "Tidak dijual"));
+  console.log("");
+  console.log("Tekan Enter kalau kolom tidak mau diubah. ID tidak bisa diubah.");
+
+  // Tanya data baru kolom demi kolom. Kolom yang dikosongkan tetap memakai nilai lama
+  menu.nama = await bacaTeksUbah("Nama menu", menu.nama);
+  menu.kategori = await bacaKategoriUbah(menu.kategori);
+  menu.harga = await bacaAngkaUbah("Harga (rupiah)", menu.harga, formatRupiah(menu.harga), "Harga", 1); // harga minimal 1
+  menu.stok = await bacaAngkaUbah("Stok", menu.stok, String(menu.stok), "Stok", 0); // stok boleh 0
+  menu.tersedia = await bacaYaTidakUbah("Tersedia dijual", menu.tersedia);
+
+  // Kabari pengguna kalau menunya sudah diubah, tampilkan data terbarunya
+  console.log("");
+  console.log("Menu berhasil diubah:");
+  console.log("  ID        : " + menu.id);
+  console.log("  Nama      : " + menu.nama);
+  console.log("  Kategori  : " + menu.kategori);
+  console.log("  Harga     : " + formatRupiah(menu.harga));
+  console.log("  Stok      : " + menu.stok);
+  console.log("  Status    : " + (menu.tersedia ? "Tersedia" : "Tidak dijual"));
+}
+
+// DELETE (PROGRESS 5): HAPUS MENU
+// Bagian ini isinya fungsi buat ngehapus menu setelah pengguna konfirmasi
+
+// Fungsi utama fitur Delete: cari menu berdasarkan ID, minta konfirmasi (y/n), lalu hapus dari array.
+// Pencarian posisinya pakai findIndex, penghapusannya pakai splice.
+// Dipanggil dari menu utama pilihan 4.
+async function hapusMenu(): Promise<void> {
+  console.log("");
+  console.log(buatGaris(40, "="));
+  console.log("HAPUS MENU");
+  console.log(buatGaris(40, "="));
+
+  // IF: kalau datanya kosong, tidak ada yang bisa dihapus
+  if (daftarMenu.length === 0) {
+    console.log("Data menu masih kosong, tidak ada yang bisa dihapus.");
+    return; // balik ke menu utama
+  }
+
+  // Tanya ID sampai tidak kosong (ketik 0 kalau batal)
+  const idCari: string = await bacaTeksWajib("ID menu (0 = batal)      : ", "ID menu");
+  // IF: pengguna membatalkan
+  if (idCari === "0") {
+    console.log("Hapus menu dibatalkan.");
+    return; // balik ke menu utama
+  }
+
+  // Cari posisi (index) menu di array. Hasilnya -1 kalau ID tidak ada
+  const posisi: number = daftarMenu.findIndex((m: Menu) => m.id === idCari.trim().toUpperCase());
+  const menu: Menu | undefined = daftarMenu[posisi]; // ambil menunya berdasarkan posisi tadi
+  // IF (kondisi majemuk): ID tidak ketemu kalau posisinya -1 atau menunya tidak ada
+  if (posisi === -1 || menu === undefined) {
+    console.log("Pesan error: menu dengan ID \"" + idCari.toUpperCase() + "\" tidak ditemukan.");
+    return; // balik ke menu utama
+  }
+
+  // Tampilkan data menu yang mau dihapus supaya pengguna yakin
+  console.log("");
+  console.log("Menu yang akan dihapus:");
+  console.log("  ID        : " + menu.id);
+  console.log("  Nama      : " + menu.nama);
+  console.log("  Kategori  : " + menu.kategori);
+  console.log("  Harga     : " + formatRupiah(menu.harga));
+  console.log("  Stok      : " + menu.stok);
+
+  // Minta konfirmasi dulu. Cuma jawaban y yang menghapus
+  const yakin: boolean = await bacaYaTidak("Yakin mau hapus menu ini? (y/n) : ");
+  // IF: pengguna yakin atau tidak
+  if (yakin) {
+    daftarMenu.splice(posisi, 1); // buang 1 menu di posisi tadi, array otomatis rapat lagi
+    console.log("Menu " + menu.nama + " berhasil dihapus.");
+    console.log("Jumlah menu sekarang: " + daftarMenu.length);
+  } else {
+    console.log("Hapus menu dibatalkan, data tidak berubah.");
+  }
+}
 // [PROGRESS 6] fungsi cariMenu() untuk fitur Search ditambahkan di sini
 
 // BAGIAN D: FUNGSI PERHITUNGAN TRANSAKSI (DARI UTS)
@@ -769,10 +976,10 @@ async function jalankanAplikasi(): Promise<void> {
         await lihatMenu();
         break;
       case 3: // Update (ubah menu)
-        fiturBelumTersedia("Ubah Menu (Update)", 5);
+        await ubahMenu();
         break;
       case 4: // Delete (hapus menu)
-        fiturBelumTersedia("Hapus Menu (Delete)", 5);
+        await hapusMenu();
         break;
       case 5: // Search (cari menu)
         fiturBelumTersedia("Cari Menu (Search)", 6);
