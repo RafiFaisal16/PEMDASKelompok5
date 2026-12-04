@@ -435,7 +435,104 @@ async function lihatMenu(): Promise<void> {
   }
 }
 
-// [PROGRESS 5] fungsi ubahMenu() dan hapusMenu() untuk fitur Update dan Delete ditambahkan di sini
+// UPDATE (PROGRESS 5): UBAH MENU
+// Bagian ini isinya fungsi buat nanya data baru. Kalau pengguna tekan Enter (kosong),
+// nilai lama tetap dipakai, jadi kolom yang tidak mau diubah bisa dilewati.
+
+// Fungsi buat ngecek angka bulat yang diketik pengguna.
+// Hasilnya pesan error (string) kalau angkanya salah, atau "" (kosong) kalau angkanya sudah benar.
+// Yang dicek: bukan huruf (NaN), bukan pecahan, tidak negatif, dan tidak di bawah minimal.
+function pesanErrorAngka(jawaban: string, namaKolom: string, minimal: number): string {
+  const angka: number = Number(jawaban); // ubah tulisan jadi angka
+  // IF (rantai if / else if): cek satu per satu
+  if (Number.isNaN(angka)) {
+    return namaKolom + " harus berupa angka."; // yang diketik bukan angka, contoh "abc"
+  } else if (angka % 1 !== 0) {
+    return namaKolom + " harus bilangan bulat."; // ada komanya, contoh 2.5
+  } else if (angka < 0) {
+    return namaKolom + " tidak boleh negatif."; // angka negatif, contoh -5000
+  } else if (angka < minimal) {
+    return namaKolom + " minimal " + minimal + "."; // angkanya masih di bawah batas minimal
+  }
+  return ""; // semua pengecekan lolos, berarti tidak ada error
+}
+
+// Fungsi buat nanya teks baru (contoh nama menu). Nilai lama ikut ditampilkan.
+// Kalau pengguna cuma tekan Enter, nilai lama yang dipakai.
+async function bacaTeksUbah(label: string, nilaiLama: string): Promise<string> {
+  const jawaban: string = await tanya(label + " [" + nilaiLama + "] (Enter = tetap) : "); // ambil ketikan pengguna
+  // IF: kosong berarti pengguna tidak mau mengubah kolom ini
+  if (jawaban === "") {
+    return nilaiLama; // pakai nilai lama
+  }
+  return jawaban; // diisi, pakai yang baru
+}
+
+// Fungsi buat nanya angka bulat baru (harga atau stok). Nilai lama ikut ditampilkan.
+// Enter = nilai lama tetap. Kalau diisi, angkanya dicek dulu pakai pesanErrorAngka().
+// tampilLama adalah tulisan nilai lama yang ditampilkan, contoh "Rp12.000".
+async function bacaAngkaUbah(label: string, nilaiLama: number, tampilLama: string, namaKolom: string, minimal: number): Promise<number> {
+  // Ulangi terus sampai pengguna mengosongkan atau mengetik angka yang benar
+  while (true) {
+    const jawaban: string = await tanya(label + " [" + tampilLama + "] (Enter = tetap) : "); // ambil ketikan pengguna
+    // IF: kosong berarti pengguna tidak mau mengubah kolom ini
+    if (jawaban === "") {
+      return nilaiLama; // pakai nilai lama
+    }
+    const pesan: string = pesanErrorAngka(jawaban, namaKolom, minimal); // cek angkanya
+    // IF: pesan kosong berarti angkanya sudah benar
+    if (pesan === "") {
+      return Number(jawaban); // pakai angka yang baru
+    }
+    console.log("Pesan error: " + pesan); // angkanya salah, kasih tahu lalu ditanya lagi
+  }
+}
+
+// Fungsi buat milih kategori baru (Makanan atau Minuman). Kategori lama ikut ditampilkan.
+// Enter = kategori lama tetap. Dipilih pakai angka 1 atau 2.
+async function bacaKategoriUbah(kategoriLama: string): Promise<string> {
+  // Ulangi terus sampai pilihannya Enter, 1, atau 2
+  while (true) {
+    const jawaban: string = await tanya("Kategori [" + kategoriLama + "] (1 Makanan, 2 Minuman, Enter = tetap) : ");
+    // IF (rantai if / else if): cocokkan jawaban dengan pilihan yang ada
+    if (jawaban === "") {
+      return kategoriLama; // tidak diubah
+    } else if (jawaban === "1") {
+      return "Makanan";
+    } else if (jawaban === "2") {
+      return "Minuman";
+    } else {
+      console.log("Pesan error: pilihan kategori hanya 1, 2, atau Enter."); // salah, ditanya lagi
+    }
+  }
+}
+
+// Fungsi buat nanya status tersedia baru (y/n). Nilai lama ikut ditampilkan.
+// Enter = nilai lama tetap. Hasilnya true kalau y, false kalau n.
+async function bacaYaTidakUbah(label: string, nilaiLama: boolean): Promise<boolean> {
+  const tampilLama: string = nilaiLama ? "y" : "n"; // nilai lama ditulis y atau n
+  // Ulangi terus sampai jawabannya Enter, y, atau n
+  while (true) {
+    const jawaban: string = (await tanya(label + " [" + tampilLama + "] (y/n, Enter = tetap) : ")).toLowerCase();
+    // IF (rantai if / else if): cocokkan jawaban dengan pilihan yang ada
+    if (jawaban === "") {
+      return nilaiLama; // tidak diubah
+    } else if (jawaban === "y") {
+      return true;
+    } else if (jawaban === "n") {
+      return false;
+    } else {
+      console.log("Pesan error: jawab dengan y atau n, atau tekan Enter untuk tetap."); // salah, ditanya lagi
+    }
+  }
+}
+
+// [BRANCH UPDATE] fungsi ubahMenu() ditambahkan di bawah ini
+
+// DELETE (PROGRESS 5): HAPUS MENU
+// Bagian ini isinya fungsi buat ngehapus menu setelah pengguna konfirmasi
+
+// [BRANCH DELETE] fungsi hapusMenu() ditambahkan di bawah ini
 // [PROGRESS 6] fungsi cariMenu() untuk fitur Search ditambahkan di sini
 
 // BAGIAN D: FUNGSI PERHITUNGAN TRANSAKSI (DARI UTS)
