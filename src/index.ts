@@ -591,7 +591,58 @@ async function ubahMenu(): Promise<void> {
 // DELETE (PROGRESS 5): HAPUS MENU
 // Bagian ini isinya fungsi buat ngehapus menu setelah pengguna konfirmasi
 
-// [BRANCH DELETE] fungsi hapusMenu() ditambahkan di bawah ini
+// Fungsi utama fitur Delete: cari menu berdasarkan ID, minta konfirmasi (y/n), lalu hapus dari array.
+// Pencarian posisinya pakai findIndex, penghapusannya pakai splice.
+// Dipanggil dari menu utama pilihan 4.
+async function hapusMenu(): Promise<void> {
+  console.log("");
+  console.log(buatGaris(40, "="));
+  console.log("HAPUS MENU");
+  console.log(buatGaris(40, "="));
+
+  // IF: kalau datanya kosong, tidak ada yang bisa dihapus
+  if (daftarMenu.length === 0) {
+    console.log("Data menu masih kosong, tidak ada yang bisa dihapus.");
+    return; // balik ke menu utama
+  }
+
+  // Tanya ID sampai tidak kosong (ketik 0 kalau batal)
+  const idCari: string = await bacaTeksWajib("ID menu (0 = batal)      : ", "ID menu");
+  // IF: pengguna membatalkan
+  if (idCari === "0") {
+    console.log("Hapus menu dibatalkan.");
+    return; // balik ke menu utama
+  }
+
+  // Cari posisi (index) menu di array. Hasilnya -1 kalau ID tidak ada
+  const posisi: number = daftarMenu.findIndex((m: Menu) => m.id === idCari.trim().toUpperCase());
+  const menu: Menu | undefined = daftarMenu[posisi]; // ambil menunya berdasarkan posisi tadi
+  // IF (kondisi majemuk): ID tidak ketemu kalau posisinya -1 atau menunya tidak ada
+  if (posisi === -1 || menu === undefined) {
+    console.log("Pesan error: menu dengan ID \"" + idCari.toUpperCase() + "\" tidak ditemukan.");
+    return; // balik ke menu utama
+  }
+
+  // Tampilkan data menu yang mau dihapus supaya pengguna yakin
+  console.log("");
+  console.log("Menu yang akan dihapus:");
+  console.log("  ID        : " + menu.id);
+  console.log("  Nama      : " + menu.nama);
+  console.log("  Kategori  : " + menu.kategori);
+  console.log("  Harga     : " + formatRupiah(menu.harga));
+  console.log("  Stok      : " + menu.stok);
+
+  // Minta konfirmasi dulu. Cuma jawaban y yang menghapus
+  const yakin: boolean = await bacaYaTidak("Yakin mau hapus menu ini? (y/n) : ");
+  // IF: pengguna yakin atau tidak
+  if (yakin) {
+    daftarMenu.splice(posisi, 1); // buang 1 menu di posisi tadi, array otomatis rapat lagi
+    console.log("Menu " + menu.nama + " berhasil dihapus.");
+    console.log("Jumlah menu sekarang: " + daftarMenu.length);
+  } else {
+    console.log("Hapus menu dibatalkan, data tidak berubah.");
+  }
+}
 // [PROGRESS 6] fungsi cariMenu() untuk fitur Search ditambahkan di sini
 
 // BAGIAN D: FUNGSI PERHITUNGAN TRANSAKSI (DARI UTS)
@@ -928,7 +979,7 @@ async function jalankanAplikasi(): Promise<void> {
         await ubahMenu();
         break;
       case 4: // Delete (hapus menu)
-        fiturBelumTersedia("Hapus Menu (Delete)", 5);
+        await hapusMenu();
         break;
       case 5: // Search (cari menu)
         fiturBelumTersedia("Cari Menu (Search)", 6);
