@@ -691,7 +691,40 @@ async function bacaRentangHarga(): Promise<[number, number]> {
   }
 }
 
-// [BRANCH 2] fungsi tampilHasilCari() ditambahkan di bawah ini
+// Fungsi buat nampilin hasil pencarian dalam bentuk tabel (void).
+// Hasilnya berupa array Menu. Jumlah hasil selalu ditampilkan, dan kalau tidak ada yang cocok muncul pesan khusus.
+function tampilHasilCari(hasil: Menu[], kataKunci: string, keteranganFilter: string): void {
+  console.log(""); // baris kosong biar tampilannya tidak dempet
+  console.log(buatGaris(75, "=")); // garis atas
+  console.log("HASIL PENCARIAN"); // judul
+  console.log("Kata kunci: \"" + kataKunci + "\" | Filter: " + keteranganFilter); // apa yang dicari
+  console.log(buatGaris(75, "=")); // garis bawah judul
+  // IF: cek ada hasilnya atau tidak
+  if (hasil.length === 0) {
+    console.log("Menu tidak ditemukan, coba kata kunci atau filter lain.");
+    console.log("Jumlah hasil: 0");
+    return; // tidak ada yang ditampilkan lagi
+  }
+  // Judul kolom, lebarnya sama dengan baris data di bawahnya
+  console.log(
+    "No".padEnd(3) + " | " + "ID".padEnd(6) + " | " + "Nama".padEnd(14) + " | " + "Kategori".padEnd(8) +
+    " | " + "Harga".padEnd(10) + " | " + "Stok".padEnd(4) + " | Status"
+  );
+  console.log(buatGaris(75, "-")); // garis pemisah judul kolom dan data
+  let nomor: number = 1; // nomor urut baris, mulai dari 1
+  // Ambil hasil satu per satu pakai for...of
+  for (const menu of hasil) {
+    const keterangan: string = menu.tersedia ? "Tersedia" : "Tidak dijual";
+    console.log(
+      String(nomor).padEnd(3) + " | " + menu.id.padEnd(6) + " | " + menu.nama.padEnd(14) + " | " +
+      menu.kategori.padEnd(8) + " | " + formatRupiah(menu.harga).padEnd(10) + " | " +
+      String(menu.stok).padEnd(4) + " | " + keterangan
+    );
+    nomor += 1; // naik 1 buat baris berikutnya
+  }
+  console.log(buatGaris(75, "-")); // garis penutup tabel
+  console.log("Jumlah hasil: " + hasil.length + " dari " + daftarMenu.length + " menu"); // berapa yang cocok
+}
 
 // [BRANCH 3] fungsi cariMenu() ditambahkan di bawah ini
 
