@@ -643,7 +643,149 @@ async function hapusMenu(): Promise<void> {
     console.log("Hapus menu dibatalkan, data tidak berubah.");
   }
 }
-// [PROGRESS 6] fungsi cariMenu() untuk fitur Search ditambahkan di sini
+
+// SEARCH (PROGRESS 6): CARI MENU
+// Bagian ini isinya fungsi buat nyari menu pakai kata kunci dan filter tambahan
+
+// Fungsi buat ngecek 1 menu cocok atau tidak dengan kata kunci (boolean).
+// Pencarian tidak sensitif huruf besar atau kecil, jadi "geprek" tetap ketemu "Ayam Geprek".
+// Yang dicocokkan: nama menu dan ID menu.
+function cocokKataKunci(menu: Menu, kataKunci: string): boolean {
+  const kunci: string = kataKunci.trim().toLowerCase(); // kata kunci diubah ke huruf kecil semua
+  // Nama dan ID juga diubah ke huruf kecil, lalu dicek mengandung kata kunci atau tidak
+  return menu.nama.toLowerCase().includes(kunci) || menu.id.toLowerCase().includes(kunci);
+}
+
+// Fungsi buat nanya pilihan filter tambahan sampai valid. Hasilnya angka 1 sampai 4.
+async function bacaPilihanFilter(): Promise<number> {
+  // Ulangi terus sampai pengguna memilih angka yang ada
+  while (true) {
+    console.log("");
+    console.log("Filter tambahan:");
+    console.log("1. Tanpa filter");
+    console.log("2. Kategori (Makanan / Minuman)");
+    console.log("3. Status (Tersedia / Tidak dijual)");
+    console.log("4. Rentang harga");
+    const jawaban: string = await tanya("Pilih filter (1-4)       : "); // ambil ketikan pengguna
+    // IF (kondisi majemuk): pilihan valid kalau 1, 2, 3, atau 4
+    if (jawaban === "1" || jawaban === "2" || jawaban === "3" || jawaban === "4") {
+      return Number(jawaban); // ubah tulisan jadi angka lalu kasih balik
+    }
+    console.log("Pesan error: pilihan filter hanya 1 sampai 4."); // salah, ditanya lagi
+  }
+}
+
+// Fungsi buat nanya rentang harga (minimal dan maksimal). Hasilnya sepasang angka [minimal, maksimal].
+// Harga maksimal tidak boleh lebih kecil dari harga minimal.
+async function bacaRentangHarga(): Promise<[number, number]> {
+  const minimal: number = await bacaAngkaBulat("Harga minimal (rupiah)  : ", "Harga minimal", 0);
+  // Ulangi terus sampai harga maksimal tidak lebih kecil dari harga minimal
+  while (true) {
+    const maksimal: number = await bacaAngkaBulat("Harga maksimal (rupiah) : ", "Harga maksimal", 0);
+    // IF: harga maksimal harus sama atau lebih besar dari harga minimal
+    if (maksimal < minimal) {
+      console.log("Pesan error: harga maksimal tidak boleh lebih kecil dari harga minimal.");
+    } else {
+      return [minimal, maksimal]; // rentangnya benar, kasih balik keduanya
+    }
+  }
+}
+
+// Fungsi buat nampilin hasil pencarian dalam bentuk tabel (void).
+// Hasilnya berupa array Menu. Jumlah hasil selalu ditampilkan, dan kalau tidak ada yang cocok muncul pesan khusus.
+function tampilHasilCari(hasil: Menu[], kataKunci: string, keteranganFilter: string): void {
+  console.log(""); // baris kosong biar tampilannya tidak dempet
+  console.log(buatGaris(75, "=")); // garis atas
+  console.log("HASIL PENCARIAN"); // judul
+  console.log("Kata kunci: \"" + kataKunci + "\" | Filter: " + keteranganFilter); // apa yang dicari
+  console.log(buatGaris(75, "=")); // garis bawah judul
+  // IF: cek ada hasilnya atau tidak
+  if (hasil.length === 0) {
+    console.log("Menu tidak ditemukan, coba kata kunci atau filter lain.");
+    console.log("Jumlah hasil: 0");
+    return; // tidak ada yang ditampilkan lagi
+  }
+  // Judul kolom, lebarnya sama dengan baris data di bawahnya
+  console.log(
+    "No".padEnd(3) + " | " + "ID".padEnd(6) + " | " + "Nama".padEnd(14) + " | " + "Kategori".padEnd(8) +
+    " | " + "Harga".padEnd(10) + " | " + "Stok".padEnd(4) + " | Status"
+  );
+  console.log(buatGaris(75, "-")); // garis pemisah judul kolom dan data
+  let nomor: number = 1; // nomor urut baris, mulai dari 1
+  // Ambil hasil satu per satu pakai for...of
+  for (const menu of hasil) {
+    const keterangan: string = menu.tersedia ? "Tersedia" : "Tidak dijual";
+    console.log(
+      String(nomor).padEnd(3) + " | " + menu.id.padEnd(6) + " | " + menu.nama.padEnd(14) + " | " +
+      menu.kategori.padEnd(8) + " | " + formatRupiah(menu.harga).padEnd(10) + " | " +
+      String(menu.stok).padEnd(4) + " | " + keterangan
+    );
+    nomor += 1; // naik 1 buat baris berikutnya
+  }
+  console.log(buatGaris(75, "-")); // garis penutup tabel
+  console.log("Jumlah hasil: " + hasil.length + " dari " + daftarMenu.length + " menu"); // berapa yang cocok
+}
+
+// Fungsi utama fitur Search: cari menu pakai kata kunci, lalu saring lagi pakai 1 filter tambahan.
+// Pencarian memakai filter (array) dan tidak sensitif huruf besar atau kecil.
+// Dipanggil dari menu utama pilihan 5.
+async function cariMenu(): Promise<void> {
+  console.log("");
+  console.log(buatGaris(40, "="));
+  console.log("CARI MENU");
+  console.log(buatGaris(40, "="));
+
+  // IF: kalau datanya kosong, tidak ada yang bisa dicari
+  if (daftarMenu.length === 0) {
+    console.log("Data menu masih kosong, tambah menu dulu lewat menu 1.");
+    return; // balik ke menu utama
+  }
+
+  // Tanya kata kunci sampai tidak kosong (ketik 0 kalau batal)
+  const kataKunci: string = await bacaTeksWajib("Kata kunci (0 = batal)  : ", "Kata kunci");
+  // IF: pengguna membatalkan
+  if (kataKunci === "0") {
+    console.log("Cari menu dibatalkan.");
+    return; // balik ke menu utama
+  }
+
+  // Langkah 1: saring menu yang nama atau ID-nya cocok dengan kata kunci
+  let hasil: Menu[] = daftarMenu.filter((menu: Menu) => cocokKataKunci(menu, kataKunci));
+  let keteranganFilter: string = "tanpa filter"; // dipakai buat judul hasil
+
+  // Langkah 2: tanya filter tambahan, lalu saring lagi hasil tadi
+  const pilihanFilter: number = await bacaPilihanFilter();
+
+  // SWITCH 4: pilih filter tambahan (4 case + default, tiap case diakhiri break)
+  switch (pilihanFilter) {
+    case 1: // tanpa filter, hasil tetap
+      break;
+    case 2: { // filter kategori
+      const kategori: string = await bacaKategori();
+      hasil = hasil.filter((menu: Menu) => menu.kategori === kategori);
+      keteranganFilter = "kategori " + kategori;
+      break;
+    }
+    case 3: { // filter status tersedia
+      const tersedia: boolean = await bacaYaTidak("Menu yang tersedia dijual? (y/n) : ");
+      hasil = hasil.filter((menu: Menu) => menu.tersedia === tersedia);
+      keteranganFilter = tersedia ? "status Tersedia" : "status Tidak dijual";
+      break;
+    }
+    case 4: { // filter rentang harga
+      const [minimal, maksimal] = await bacaRentangHarga();
+      hasil = hasil.filter((menu: Menu) => menu.harga >= minimal && menu.harga <= maksimal);
+      keteranganFilter = "harga " + formatRupiah(minimal) + " sampai " + formatRupiah(maksimal);
+      break;
+    }
+    default: // pilihan di luar 1 sampai 4 (seharusnya tidak terjadi karena sudah dicek)
+      console.log("Pesan error: pilihan filter tidak valid.");
+      break;
+  }
+
+  // Tampilkan hasilnya beserta jumlah dan pesan kalau tidak ada yang cocok
+  tampilHasilCari(hasil, kataKunci, keteranganFilter);
+}
 
 // BAGIAN D: FUNGSI PERHITUNGAN TRANSAKSI (DARI UTS)
 
@@ -982,7 +1124,7 @@ async function jalankanAplikasi(): Promise<void> {
         await hapusMenu();
         break;
       case 5: // Search (cari menu)
-        fiturBelumTersedia("Cari Menu (Search)", 6);
+        await cariMenu();
         break;
       case 6: // transaksi pembelian (kode dari UTS)
         await prosesTransaksi();
