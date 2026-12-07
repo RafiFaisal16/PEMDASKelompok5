@@ -643,7 +643,57 @@ async function hapusMenu(): Promise<void> {
     console.log("Hapus menu dibatalkan, data tidak berubah.");
   }
 }
-// [PROGRESS 6] fungsi cariMenu() untuk fitur Search ditambahkan di sini
+
+// SEARCH (PROGRESS 6): CARI MENU
+// Bagian ini isinya fungsi buat nyari menu pakai kata kunci dan filter tambahan
+
+// Fungsi buat ngecek 1 menu cocok atau tidak dengan kata kunci (boolean).
+// Pencarian tidak sensitif huruf besar atau kecil, jadi "geprek" tetap ketemu "Ayam Geprek".
+// Yang dicocokkan: nama menu dan ID menu.
+function cocokKataKunci(menu: Menu, kataKunci: string): boolean {
+  const kunci: string = kataKunci.trim().toLowerCase(); // kata kunci diubah ke huruf kecil semua
+  // Nama dan ID juga diubah ke huruf kecil, lalu dicek mengandung kata kunci atau tidak
+  return menu.nama.toLowerCase().includes(kunci) || menu.id.toLowerCase().includes(kunci);
+}
+
+// Fungsi buat nanya pilihan filter tambahan sampai valid. Hasilnya angka 1 sampai 4.
+async function bacaPilihanFilter(): Promise<number> {
+  // Ulangi terus sampai pengguna memilih angka yang ada
+  while (true) {
+    console.log("");
+    console.log("Filter tambahan:");
+    console.log("1. Tanpa filter");
+    console.log("2. Kategori (Makanan / Minuman)");
+    console.log("3. Status (Tersedia / Tidak dijual)");
+    console.log("4. Rentang harga");
+    const jawaban: string = await tanya("Pilih filter (1-4)       : "); // ambil ketikan pengguna
+    // IF (kondisi majemuk): pilihan valid kalau 1, 2, 3, atau 4
+    if (jawaban === "1" || jawaban === "2" || jawaban === "3" || jawaban === "4") {
+      return Number(jawaban); // ubah tulisan jadi angka lalu kasih balik
+    }
+    console.log("Pesan error: pilihan filter hanya 1 sampai 4."); // salah, ditanya lagi
+  }
+}
+
+// Fungsi buat nanya rentang harga (minimal dan maksimal). Hasilnya sepasang angka [minimal, maksimal].
+// Harga maksimal tidak boleh lebih kecil dari harga minimal.
+async function bacaRentangHarga(): Promise<[number, number]> {
+  const minimal: number = await bacaAngkaBulat("Harga minimal (rupiah)  : ", "Harga minimal", 0);
+  // Ulangi terus sampai harga maksimal tidak lebih kecil dari harga minimal
+  while (true) {
+    const maksimal: number = await bacaAngkaBulat("Harga maksimal (rupiah) : ", "Harga maksimal", 0);
+    // IF: harga maksimal harus sama atau lebih besar dari harga minimal
+    if (maksimal < minimal) {
+      console.log("Pesan error: harga maksimal tidak boleh lebih kecil dari harga minimal.");
+    } else {
+      return [minimal, maksimal]; // rentangnya benar, kasih balik keduanya
+    }
+  }
+}
+
+// [BRANCH 2] fungsi tampilHasilCari() ditambahkan di bawah ini
+
+// [BRANCH 3] fungsi cariMenu() ditambahkan di bawah ini
 
 // BAGIAN D: FUNGSI PERHITUNGAN TRANSAKSI (DARI UTS)
 
