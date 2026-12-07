@@ -45,9 +45,17 @@ Progress 4 — Rabu, 2 Desember 2026
 
 | Nama | NIM | GitHub | Bagian yang dikerjakan (Progress 5) |
 | ---- | --- | ------ | ----------------------------------- |
-| Muhammad Rafi Faisal | 263140700111029 | @RafiFaisal16 | Membuat feature baca-input-ubah, https://github.com/RafiFaisal16/PEMDASKelompok5/pull/54 (reviewer : @Nxthy707 ) |
-| Hafidz Muhammad Ilham | 263140700111006 | @MORTEKS | Membuat feature delete-menu, https://github.com/RafiFaisal16/PEMDASKelompok5/pull/55 (reviewer : @RafiFaisal16 ) |
-| Naila Putri Sahiro | 263140700111049 | @Nxthy707 | Membuat feature update-menu, https://github.com/RafiFaisal16/PEMDASKelompok5/pull/56 (reviewer : @RafiFaisal16 ) |
+| Muhammad Rafi Faisal | 263140700111029 | @RafiFaisal16 | Membuat feature baca-input-ubah, mengupdate pemetaan ketentuan 3.1, https://github.com/RafiFaisal16/PEMDASKelompok5/pull/54 (reviewer : @Nxthy707 ) |
+| Hafidz Muhammad Ilham | 263140700111006 | @MORTEKS | Membuat feature delete-menu, mengupdate algoritma thinking, https://github.com/RafiFaisal16/PEMDASKelompok5/pull/55 (reviewer : @RafiFaisal16 ) |
+| Naila Putri Sahiro | 263140700111049 | @Nxthy707 | Membuat feature update-menu, mengupdate readme, https://github.com/RafiFaisal16/PEMDASKelompok5/pull/56 (reviewer : @RafiFaisal16 ) |
+
+### Progress 6 — Senin, 7 Desember 2026
+
+| Nama | NIM | GitHub | Bagian yang dikerjakan (Progress 5) |
+| ---- | --- | ------ | ----------------------------------- |
+| Muhammad Rafi Faisal | 263140700111029 | @RafiFaisal16 | Membuat fungsi cocokKataKunci, bacaPilihanFilter, dan bacaRentang , mengupdate readme, mengupdate algoritma thinking, mengupdate pemetaan ketentuan 3.1 https://github.com/RafiFaisal16/PEMDASKelompok5/pull/58  (reviewer : ) |
+| Hafidz Muhammad Ilham | 263140700111006 | @MORTEKS | Membuat fitur cari menu (Search) dan sambungkan ke menu utama, https://github.com/RafiFaisal16/PEMDASKelompok5/pull/60  (reviewer : @RafiFaisal16 ) |
+| Naila Putri Sahiro | 263140700111049 | @Nxthy707 | Membuat fungsi tampilHasilCari (jumlah hasil dan pesan jika nihil), https://github.com/RafiFaisal16/PEMDASKelompok5/pull/59  (reviewer : @RafiFaisal16 ) |
 
 ## Tentang Aplikasi
 
