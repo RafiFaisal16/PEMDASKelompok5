@@ -99,6 +99,8 @@ Aplikasi ini adalah program kasir kantin berbasis terminal. Di UTS, program hany
 
 Link DOCS Laporan Bagian A: https://docs.google.com/document/d/1GEw24EAdT5jziTpP2WY3jpykpRoVXx1y/edit?usp=sharing&ouid=113644419967864988167&rtpof=true&sd=true
 
+File ZIP GOOGLE DRIVE : https://drive.google.com/file/d/1av66fgVrFCPrGLhn0wWr7ajfLGewwgxQ/view?usp=drive_link
+
 ---
 
 ## Cara Menjalankan
